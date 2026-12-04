@@ -33,7 +33,7 @@ public class GravitySimForm : Form
         BackColor = Color.Black;
 
         double aspectRatio = (double)area.Width / area.Height;
-        massSystems.Add(new BigBangSystem(5000, aspectRatio));
+        massSystems.Add(new BigBangSystem(30000, aspectRatio));
         massSystems.Add(new NoLargeMasses(5000, aspectRatio));
         massSystems.Add(new OneLargeMass(5000, aspectRatio));
         massSystems.Add(new TwoLargeMasses(5000, aspectRatio));

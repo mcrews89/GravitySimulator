@@ -15,7 +15,6 @@ public sealed class QuadTree
     private int[] children = new int[1024 * 4];
     private int nodeCount;
     private MassObject[] objects = Array.Empty<MassObject>();
-    private int[] stack = new int[256];
 
     public void Build(MassObject[] objs)
     {
@@ -135,12 +134,15 @@ public sealed class QuadTree
         Insert(child, idx, depth + 1);
     }
 
-    public void ComputeAccel(int i, double theta2, double g, double minDist2, bool aggregate)
+    // Thread-safe: reads the tree and bodies, writes only to objects[i] acceleration and mergeWith[i].
+    // Depth is bounded by MaxDepth, so 3 pending siblings per level fit in the stack.
+    public void ComputeAccel(int i, double theta2, double g, double minDist2, bool aggregate, int[] mergeWith)
     {
         if (nodeCount == 0) return;
         var oi = objects[i];
         double ax = 0, ay = 0;
 
+        Span<int> stack = stackalloc int[4 * (MaxDepth + 2)];
         int sp = 0;
         stack[sp++] = 0;
         while (sp > 0)
@@ -159,16 +161,8 @@ public sealed class QuadTree
                 dy = oi.Y - oj.Y;
                 m = oj.Mass;
                 double d2leaf = dx * dx + dy * dy;
-                if (d2leaf < minDist2 && aggregate)
-                {
-                    double momX = oi.Mass * oi.VelX + oj.Mass * oj.VelX;
-                    double momY = oi.Mass * oi.VelY + oj.Mass * oj.VelY;
-                    oi.Mass += oj.Mass;
-                    oi.VelX = momX / oi.Mass;
-                    oi.VelY = momY / oi.Mass;
-                    oj.Active = false;
-                    continue;
-                }
+                if (d2leaf < minDist2 && aggregate && b > i && mergeWith[i] < 0)
+                    mergeWith[i] = b;
             }
             else
             {
@@ -182,7 +176,6 @@ public sealed class QuadTree
                 if (b == -1 && s * s >= theta2 * d2n)
                 {
                     int c = n * 4;
-                    if (sp + 4 > stack.Length) Array.Resize(ref stack, stack.Length * 2);
                     for (int k = 0; k < 4; k++)
                         if (children[c + k] >= 0)
                             stack[sp++] = children[c + k];

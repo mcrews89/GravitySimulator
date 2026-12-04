@@ -78,13 +78,42 @@ public class MassSystem
     private const double Theta = 0.7;
     private readonly QuadTree quadTree = new();
 
+    private int[] mergeWith = Array.Empty<int>();
+
     private void ComputeAccelBarnesHut()
     {
         quadTree.Build(objects);
-        for (int i = 0; i < objects.Length; i++)
+
+        if (mergeWith.Length != objects.Length)
+            mergeWith = new int[objects.Length];
+        Array.Fill(mergeWith, -1);
+
+        double theta2 = Theta * Theta;
+        double g = strengthOfGravity;
+        double minDist2 = minDistanceSquared;
+        bool aggregate = allowAggregation;
+        int[] merges = mergeWith;
+        var objs = objects;
+
+        Parallel.For(0, objs.Length, i =>
         {
-            if (objects[i].Active)
-                quadTree.ComputeAccel(i, Theta * Theta, strengthOfGravity, minDistanceSquared, allowAggregation);
+            if (objs[i].Active)
+                quadTree.ComputeAccel(i, theta2, g, minDist2, aggregate, merges);
+        });
+
+        if (!aggregate) return;
+        for (int i = 0; i < objs.Length; i++)
+        {
+            int j = merges[i];
+            if (j < 0 || !objs[i].Active || !objs[j].Active) continue;
+            var a = objs[i];
+            var b = objs[j];
+            double momentumX = a.Mass * a.VelX + b.Mass * b.VelX;
+            double momentumY = a.Mass * a.VelY + b.Mass * b.VelY;
+            a.Mass += b.Mass;
+            a.VelX = momentumX / a.Mass;
+            a.VelY = momentumY / a.Mass;
+            b.Active = false;
         }
     }
 
