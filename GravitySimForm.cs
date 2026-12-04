@@ -33,8 +33,8 @@ public class GravitySimForm : Form
         BackColor = Color.Black;
 
         double aspectRatio = (double)area.Width / area.Height;
-        massSystems.Add(new BigBangSystem(30000, aspectRatio));
-        massSystems.Add(new NoLargeMasses(5000, aspectRatio));
+        massSystems.Add(new BigBangSystem(20000, aspectRatio));
+        massSystems.Add(new NoLargeMasses(30000, aspectRatio));
         massSystems.Add(new OneLargeMass(5000, aspectRatio));
         massSystems.Add(new TwoLargeMasses(5000, aspectRatio));
         selectedSystem = massSystems[InitialSimulationStyle];
@@ -70,19 +70,22 @@ public class GravitySimForm : Form
         };
 
         systemChoice.DropDownStyle = ComboBoxStyle.DropDownList;
-        systemChoice.Width = 120;
+        systemChoice.Width = 260;
+        StyleCombo(systemChoice);
         foreach (var ms in massSystems)
             systemChoice.Items.Add(ms.Title);
         systemChoice.SelectedIndex = InitialSimulationStyle;
         panel.Controls.Add(systemChoice);
 
         startButton.Text = "Start";
+        StyleButton(startButton);
         panel.Controls.Add(startButton);
         resetButton.Text = "Reset";
+        StyleButton(resetButton);
         panel.Controls.Add(resetButton);
 
         panel.Controls.Add(MakeLabel("G:"));
-        gText.Width = 70;
+        gText.Width = 170;
         StyleText(gText);
         gText.Text = FormatG(selectedSystem.StrengthOfGravity);
         panel.Controls.Add(gText);
@@ -94,15 +97,15 @@ public class GravitySimForm : Form
         panel.Controls.Add(vText);
 
         aggregationCb.Text = "Allow Aggregation";
-        aggregationCb.ForeColor = Color.White;
-        aggregationCb.BackColor = Color.Black;
+        aggregationCb.ForeColor = ControlText;
+        aggregationCb.BackColor = ControlBack;
+        aggregationCb.Font = ControlFont;
         aggregationCb.AutoSize = true;
+        aggregationCb.MinimumSize = new Size(0, ControlHeight);
         aggregationCb.Checked = selectedSystem.AllowAggregation;
         panel.Controls.Add(aggregationCb);
 
-        zoomLabel.ForeColor = Color.White;
-        zoomLabel.AutoSize = true;
-        zoomLabel.Margin = new Padding(3, 6, 3, 0);
+        StyleLabel(zoomLabel);
         panel.Controls.Add(zoomLabel);
 
         aggregationCb.CheckedChanged += (_, _) =>
@@ -141,18 +144,72 @@ public class GravitySimForm : Form
         return panel;
     }
 
-    private static Label MakeLabel(string text) => new()
+    private const int ControlHeight = 40;
+    private static readonly Color ControlText = Color.LightBlue;
+    private static readonly Color ControlBack = Color.FromArgb(30, 30, 30);
+    private static readonly Font ControlFont = new("Segoe UI", 12f, FontStyle.Bold);
+
+    private static Label MakeLabel(string text)
     {
-        Text = text,
-        ForeColor = Color.White,
-        AutoSize = true,
-        Margin = new Padding(3, 6, 3, 0),
-    };
+        var l = new Label { Text = text };
+        StyleLabel(l);
+        return l;
+    }
+
+    private static void StyleLabel(Label l)
+    {
+        l.AutoSize = true;
+        l.MinimumSize = new Size(0, ControlHeight);
+        l.TextAlign = ContentAlignment.MiddleLeft;
+        l.Font = ControlFont;
+        l.ForeColor = ControlText;
+        l.BackColor = Color.Black;
+        l.Margin = new Padding(3);
+    }
+
+    private static void StyleCombo(ComboBox c)
+    {
+        c.FlatStyle = FlatStyle.Flat;
+        c.Font = ControlFont;
+        c.ForeColor = ControlText;
+        c.BackColor = ControlBack;
+        c.DrawMode = DrawMode.OwnerDrawFixed;
+        c.ItemHeight = ControlHeight - 8;
+        c.DrawItem += (s, e) =>
+        {
+            if (e.Index < 0) return;
+            bool selected = (e.State & DrawItemState.Selected) != 0;
+            using var back = new SolidBrush(selected ? Color.FromArgb(60, 60, 90) : ControlBack);
+            using var fore = new SolidBrush(ControlText);
+            e.Graphics.FillRectangle(back, e.Bounds);
+            var text = ((ComboBox)s!).Items[e.Index]?.ToString() ?? string.Empty;
+            var fmt = new StringFormat { LineAlignment = StringAlignment.Center };
+            e.Graphics.DrawString(text, c.Font, fore, e.Bounds, fmt);
+        };
+    }
+
+    private static void StyleButton(Button b)
+    {
+        b.AutoSize = false;
+        b.Size = new Size(110, ControlHeight);
+        b.Font = ControlFont;
+        b.FlatStyle = FlatStyle.Flat;
+        b.FlatAppearance.BorderColor = Color.LightBlue;
+        b.BackColor = ControlBack;
+        b.ForeColor = ControlText;
+        b.UseVisualStyleBackColor = false;
+    }
 
     private static void StyleText(TextBox tb)
     {
-        tb.ForeColor = Color.White;
-        tb.BackColor = Color.Black;
+        tb.Font = ControlFont;
+        tb.ForeColor = ControlText;
+        tb.BackColor = ControlBack;
+        tb.BorderStyle = BorderStyle.FixedSingle;
+        tb.Multiline = true;
+        tb.AcceptsReturn = false;
+        tb.WordWrap = false;
+        tb.Height = ControlHeight;
     }
 
     private static string FormatG(double g) => g.ToString("F6", CultureInfo.InvariantCulture);

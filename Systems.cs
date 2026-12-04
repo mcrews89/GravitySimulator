@@ -10,7 +10,7 @@ public class BigBangSystem : MassSystem
     public BigBangSystem(int numObjects, double aspectRatio)
         : base("Big Bang", numObjects, aspectRatio)
     {
-        strengthOfGravity = -10.0 / numObjects; // tuned for about 5000
+        strengthOfGravity = -10.0 / numObjects; // auto fine tune
         initialVelocity = 1.0;
         allowAggregation = false;
     }
