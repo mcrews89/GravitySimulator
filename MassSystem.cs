@@ -62,13 +62,46 @@ public class MassSystem
         foreach (var o in objects)
             o.ClearAccel();
 
+        if (objects.Length > BruteForceThreshold)
+            ComputeAccelBarnesHut();
+        else
+            ComputeAccelBruteForce();
+
+        foreach (var o in objects)
+            o.Move();
+
+        if (autoCenter || autoScale)
+            CalcAutoDisplay();
+    }
+
+    private const int BruteForceThreshold = 100;
+    private const double Theta = 0.7;
+    private readonly QuadTree quadTree = new();
+
+    private void ComputeAccelBarnesHut()
+    {
+        quadTree.Build(objects);
+        for (int i = 0; i < objects.Length; i++)
+        {
+            if (objects[i].Active)
+                quadTree.ComputeAccel(i, Theta * Theta, strengthOfGravity, minDistanceSquared, allowAggregation);
+        }
+    }
+
+    private void ComputeAccelBruteForce()
+    {
         // Force = G * m1 * m2 / d^2
         // Accel1X = G * m2 * deltaX / d^3
         for (int i = 0; i < objects.Length - 1; i++)
         {
+            if (!objects[i].Active)
+                continue;
+
             for (int j = i + 1; j < objects.Length; ++j)
             {
-                if (!objects[i].Active || !objects[j].Active)
+                if (!objects[i].Active)
+                    break;
+                if (!objects[j].Active)
                     continue;
 
                 double deltaX = objects[i].X - objects[j].X;
@@ -99,12 +132,6 @@ public class MassSystem
                 objects[j].AddAccelY(-deltaY * gf * objects[i].Mass);
             }
         }
-
-        foreach (var o in objects)
-            o.Move();
-
-        if (autoCenter || autoScale)
-            CalcAutoDisplay();
     }
 
     protected void InitRandomObjects(int startIndex)

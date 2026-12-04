@@ -49,7 +49,7 @@ public class GravitySimForm : Form
         InitColors();
         SetZoomLabel();
 
-        timer.Interval = 5;
+        timer.Interval = 16;
         timer.Tick += (_, _) =>
         {
             if (animationActive)
