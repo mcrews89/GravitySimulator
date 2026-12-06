@@ -12,6 +12,8 @@ public class GravitySimForm : Form
     private MassSystem selectedSystem;
     private Color[] colors = Array.Empty<Color>();
     private double zoomFactor = 1.0;
+    private double panX;
+    private double panY;
     private bool animationActive;
 
     private readonly CanvasPanel canvas;
@@ -234,6 +236,8 @@ public class GravitySimForm : Form
     private void ResetZoom()
     {
         zoomFactor = selectedSystem is BigBangSystem ? Math.Pow(ZoomStepFactor, 4.0) : 1.0;
+        panX = 0;
+        panY = 0;
         SetZoomLabel();
     }
 
@@ -270,10 +274,21 @@ public class GravitySimForm : Form
 
     private void Canvas_MouseClick(object? sender, MouseEventArgs e)
     {
-        if (e.Button == MouseButtons.Left)
-            zoomFactor *= ZoomStepFactor;
-        else
-            zoomFactor /= ZoomStepFactor;
+        double w = canvas.ClientSize.Width;
+        double h = canvas.ClientSize.Height;
+        double oldZoom = zoomFactor;
+        double oldOx = (1 - oldZoom) * w / 2.0 + panX;
+        double oldOy = (1 - oldZoom) * h / 2.0 + panY;
+
+        bool zoomIn = e.Button == MouseButtons.Left;
+        zoomFactor = zoomIn ? zoomFactor * ZoomStepFactor : zoomFactor / ZoomStepFactor;
+        double ratio = zoomFactor / oldZoom;
+
+        // Zoom in: the clicked point moves to the center. Zoom out: the center stays fixed.
+        double refX = zoomIn ? e.X : w / 2.0;
+        double refY = zoomIn ? e.Y : h / 2.0;
+        panX = w / 2.0 - ratio * (refX - oldOx) - (1 - zoomFactor) * w / 2.0;
+        panY = h / 2.0 - ratio * (refY - oldOy) - (1 - zoomFactor) * h / 2.0;
 
         SetZoomLabel();
         canvas.Invalidate();
@@ -286,8 +301,8 @@ public class GravitySimForm : Form
 
         double scaleX = canvasWidth / startRegion.Width * zoomFactor;
         double scaleY = canvasHeight / startRegion.Height * zoomFactor;
-        double xOffset = (1 - zoomFactor) * canvasWidth / 2.0;
-        double yOffset = (1 - zoomFactor) * canvasHeight / 2.0;
+        double xOffset = (1 - zoomFactor) * canvasWidth / 2.0 + panX;
+        double yOffset = (1 - zoomFactor) * canvasHeight / 2.0 + panY;
 
         using var brush = new SolidBrush(Color.White);
         using var pen = new Pen(Color.White);
