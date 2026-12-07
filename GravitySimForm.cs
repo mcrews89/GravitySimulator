@@ -8,9 +8,9 @@ public class GravitySimForm : Form
     private const int InitialSimulationStyle = 0;
 
     private readonly Random rand = new();
-    private readonly List<MassSystem> massSystems = new();
+    private readonly List<MassSystem> massSystems = [];
     private MassSystem selectedSystem;
-    private Color[] colors = Array.Empty<Color>();
+    private Color[] colors = [];
     private double zoomFactor = 1.0;
     private double panX;
     private double panY;
@@ -37,8 +37,8 @@ public class GravitySimForm : Form
         double aspectRatio = (double)area.Width / area.Height;
         massSystems.Add(new BigBangSystem(20000, aspectRatio));
         massSystems.Add(new NoLargeMasses(30000, aspectRatio));
-        massSystems.Add(new OneLargeMass(5000, aspectRatio));
-        massSystems.Add(new TwoLargeMasses(5000, aspectRatio));
+        massSystems.Add(new OneLargeMass(20000, aspectRatio));
+        massSystems.Add(new TwoLargeMasses(20000, aspectRatio));
         selectedSystem = massSystems[InitialSimulationStyle];
 
         canvas = new CanvasPanel(this) { Dock = DockStyle.Fill, BackColor = Color.Black };
@@ -61,7 +61,7 @@ public class GravitySimForm : Form
         timer.Start();
     }
 
-    private Control SetupInputPanel()
+    private FlowLayoutPanel SetupInputPanel()
     {
         var panel = new FlowLayoutPanel
         {
