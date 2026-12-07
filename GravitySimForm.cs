@@ -334,9 +334,9 @@ public class GravitySimForm : Form
             var mo = massObjects[i];
             if (!mo.Active) continue;
 
-            int x = (int)(scaleX * mo.X + xOffset);
-            int y = (int)(scaleY * mo.Y + yOffset);
             int size = (int)mo.Radius;
+            int x = (int)(scaleX * mo.X + xOffset - size / 2.0);
+            int y = (int)(scaleY * mo.Y + yOffset - size / 2.0);
 
             if (size > 10)
             {
