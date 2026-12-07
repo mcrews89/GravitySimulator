@@ -13,6 +13,7 @@ public class BigBangSystem : MassSystem
         strengthOfGravity = -10.0 / numObjects; // auto fine tune
         initialVelocity = 1.0;
         allowAggregation = false;
+        HasInitialVelocity = true;
     }
 
     public override void InitializeObjects()

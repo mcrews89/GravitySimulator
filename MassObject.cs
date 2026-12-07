@@ -53,6 +53,19 @@ public class MassObject
         Y += VelY;
     }
 
+    public void Aggregate(MassObject other)
+    {
+        double momentumX = Mass * VelX + other.Mass * other.VelX;
+        double momentumY = Mass * VelY + other.Mass * other.VelY;
+        Mass += other.Mass;
+        VelX = momentumX / Mass;
+        VelY = momentumY / Mass;
+        other.Active = false;
+        other.Mass = 0.0;
+
+        Radius = 3.0 + Mass / 5.0;
+    }
+
     public override string ToString()
     {
         var c = CultureInfo.InvariantCulture;

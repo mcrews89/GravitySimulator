@@ -35,6 +35,8 @@ public class MassSystem
     protected Random CreateRandom() => new Random(unchecked((int)startingSeed));
 
     public string Title => title;
+    public int ObjectCount { get => numObjects; set => numObjects = Math.Max(2, value); }
+    public bool HasInitialVelocity { get; protected set; }
     public int NumObjects => objects.Length;
     public MyRectangle StartRegion { get => startRegion; set => startRegion = value; }
     public double StrengthOfGravity { get => strengthOfGravity; set => strengthOfGravity = value; }
@@ -108,12 +110,7 @@ public class MassSystem
             if (j < 0 || !objs[i].Active || !objs[j].Active) continue;
             var a = objs[i];
             var b = objs[j];
-            double momentumX = a.Mass * a.VelX + b.Mass * b.VelX;
-            double momentumY = a.Mass * a.VelY + b.Mass * b.VelY;
-            a.Mass += b.Mass;
-            a.VelX = momentumX / a.Mass;
-            a.VelY = momentumY / a.Mass;
-            b.Active = false;
+            a.Aggregate(b);
         }
     }
 
@@ -141,14 +138,7 @@ public class MassSystem
                 {
                     d2 = minDistanceSquared;
                     if (allowAggregation)
-                    {
-                        double momentumX = objects[i].Mass * objects[i].VelX + objects[j].Mass * objects[j].VelX;
-                        double momentumY = objects[i].Mass * objects[i].VelY + objects[j].Mass * objects[j].VelY;
-                        objects[i].Mass += objects[j].Mass;
-                        objects[i].VelX = momentumX / objects[i].Mass;
-                        objects[i].VelY = momentumY / objects[i].Mass;
-                        objects[j].Active = false;
-                    }
+                        objects[i].Aggregate(objects[j]);
                 }
 
                 double distance = Math.Sqrt(d2);

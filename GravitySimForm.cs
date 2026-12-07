@@ -22,6 +22,8 @@ public class GravitySimForm : Form
     private readonly Button resetButton = new();
     private readonly TextBox gText = new();
     private readonly TextBox vText = new();
+    private readonly TextBox nText = new();
+    private readonly Label vLabel = new();
     private readonly Label zoomLabel = new();
     private readonly CheckBox aggregationCb = new();
     private readonly System.Windows.Forms.Timer timer = new();
@@ -86,17 +88,26 @@ public class GravitySimForm : Form
         StyleButton(resetButton);
         panel.Controls.Add(resetButton);
 
+        panel.Controls.Add(MakeLabel("Num Objects:"));
+        nText.Width = 110;
+        StyleText(nText);
+        nText.Text = selectedSystem.ObjectCount.ToString(CultureInfo.InvariantCulture);
+        panel.Controls.Add(nText);
+
         panel.Controls.Add(MakeLabel("G:"));
         gText.Width = 170;
         StyleText(gText);
         gText.Text = FormatG(selectedSystem.StrengthOfGravity);
         panel.Controls.Add(gText);
 
-        panel.Controls.Add(MakeLabel("Vel:"));
+        vLabel.Text = "Expansion Rate:";
+        StyleLabel(vLabel);
+        panel.Controls.Add(vLabel);
         vText.Width = 60;
         StyleText(vText);
         vText.Text = FormatV(selectedSystem.InitialVelocity);
         panel.Controls.Add(vText);
+        UpdateVelocityVisibility();
 
         aggregationCb.Text = "Allow Aggregation";
         aggregationCb.ForeColor = ControlText;
@@ -140,6 +151,9 @@ public class GravitySimForm : Form
             ResetZoom();
             gText.Text = FormatG(selectedSystem.StrengthOfGravity);
             vText.Text = FormatV(selectedSystem.InitialVelocity);
+            nText.Text = selectedSystem.ObjectCount.ToString(CultureInfo.InvariantCulture);
+            aggregationCb.Checked = selectedSystem.AllowAggregation;
+            UpdateVelocityVisibility();
             RestartSystem();
         };
 
@@ -225,9 +239,17 @@ public class GravitySimForm : Form
         canvas.Invalidate();
     }
 
+    private void UpdateVelocityVisibility()
+    {
+        vLabel.Visible = selectedSystem.HasInitialVelocity;
+        vText.Visible = selectedSystem.HasInitialVelocity;
+    }
+
     private void SaveSettingsToSystem()
     {
         SetZoomLabel();
+        if (int.TryParse(nText.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int n) && n > 1)
+            selectedSystem.ObjectCount = n;
         selectedSystem.SetStrengthOfGravity(gText.Text);
         selectedSystem.SetInitialVelocity(vText.Text);
         selectedSystem.AllowAggregation = aggregationCb.Checked;
